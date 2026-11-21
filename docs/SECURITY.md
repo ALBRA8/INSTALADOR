@@ -86,3 +86,47 @@ guarda la `reason` exacta del rechazo.
   `permissions` declaradas (`data:read`, `data:write`, `net:smtp`) en el Security Contract.
 - **Defensa path-traversal**: la bóveda solo acepta nombres de archivo planos (`path.basename`).
 - **Migraciones de riesgo**: `MigrationSpec.risk = HIGH` exige confirmación explícita.
+
+## 8. Socket de Docker montado (`/var/run/docker.sock`): riesgo y mitigaciones
+
+El INSTALADOR despliega en contenedores reales **controlando el Docker del
+host** (`deploy/instalador-compose.yml` monta el socket). Montar el socket es
+equivalente a dar **root en el host** a quien lo controle: un proceso
+comprometido dentro del contenedor podría crear contenedores privilegiados,
+acceder al filesystem del host o controlar todo el runtime. Es la decisión
+de diseño del producto (motor único, sin un segundo Docker), y se asume con
+mitigaciones explícitas:
+
+- **Publicación solo en loopback**: ni el INSTALADOR ni el PANEL publican
+  puertos más allá de `127.0.0.1` (`ports: "127.0.0.1:3000:3000"` y el
+  PANEL en `127.0.0.1:<PANEL_PORT>`). No hay exposición a la red: para
+  alcanzar la API hay que ser un proceso local del host o estar en la red
+  privada `albra-agents`.
+- **Contrato EEC autenticado**: toda operación de ciclo de vida pasa por
+  `POST /api/ops` con `Authorization: Bearer <ops-token>` (32 bytes del
+  SecretStore, cifrado AES-256-GCM), ventana temporal de 5 minutos,
+  anti-replay por nonce persistente e idempotencia por requestId. Sin token
+  válido, el socket montado no da órdenes al INSTALADOR.
+- **Polling de runs autenticado**: `verifyRunAccess` exige token para acceso
+  vía gateway (XFF no-loopback); local directo solo si la conexión es
+  loopback. Fail-closed ante combinaciones ambiguas.
+- **Aislamiento entre productos**: cada producto desplegado vive en su
+  proyecto Compose con red privada `albra-agents`, sin puertos publicados al
+  host salvo el PANEL; los volúmenes son por producto y la desinstalación
+  solo los purga con confirmación explícita del operador.
+- **No exponer el puerto del INSTALADOR**: el puerto 3000 del contenedor
+  core NUNCA debe republicarse a `0.0.0.0` ni reverse-proxiarse a Internet.
+  Si se necesita acceso remoto, hacer pasar por la capa EEC (token) y no por
+  el socket.
+- **Logs sin credenciales**: `redactValue()` cubre runs, audit y logs; el
+  token de operaciones nunca se imprime completo (los scripts solo lo usan
+  en memoria).
+- **Reducir superficie futura** (no aplicado todavía, documento como
+  pendiente): rootless Docker o socket-proxy con allowlist de endpoints
+  (`/containers/*`, `/images/*`, `/networks/*`, `/volumes/*`) reducirían el
+  privilegio efectivo del contenedor core sin cambiar la arquitectura.
+
+En resumen: el riesgo residual aceptado es "cualquier proceso que ya pueda
+ejecutar código en el host o en el contenedor core es de confianza local";
+la frontera de seguridad contra terceros es el loopback + el token EEC + la
+red privada, no el aislamiento del socket.

@@ -27,16 +27,23 @@ WORKDIR /app
 
 # CLI de docker (binario estático, versión pinneada) + compose plugin:
 # el INSTALADOR ejecuta `docker`/`docker compose` contra el socket del host.
+# Multi-arquitectura: TARGETARCH lo inyecta BuildKit (amd64 | arm64) y se
+# traduce a los nombres de directorio/binario de Docker (x86_64 | aarch64).
+ARG TARGETARCH
 ARG DOCKER_CLI_VERSION=27.5.1
 ARG DOCKER_COMPOSE_VERSION=2.32.4
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
  && rm -rf /var/lib/apt/lists/* \
- && curl -fsSL "https://download.docker.com/linux/static/stable/x86_64/docker-${DOCKER_CLI_VERSION}.tgz" \
+ && case "${TARGETARCH}" in \
+      arm64) DOCKER_ARCH="aarch64" ;; \
+      *)     DOCKER_ARCH="x86_64" ;; \
+    esac \
+ && curl -fsSL "https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-${DOCKER_CLI_VERSION}.tgz" \
       | tar xz -C /tmp \
  && install -m 0755 /tmp/docker/docker /usr/local/bin/docker \
  && mkdir -p /usr/local/lib/docker/cli-plugins \
- && curl -fsSL "https://github.com/docker/compose/releases/download/v${DOCKER_COMPOSE_VERSION}/docker-compose-linux-x86_64" \
+ && curl -fsSL "https://github.com/docker/compose/releases/download/v${DOCKER_COMPOSE_VERSION}/docker-compose-linux-${DOCKER_ARCH}" \
       -o /usr/local/lib/docker/cli-plugins/docker-compose \
  && chmod 0755 /usr/local/lib/docker/cli-plugins/docker-compose \
  && docker version --client && docker compose version
