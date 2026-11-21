@@ -1,0 +1,45 @@
+name: CI
+
+# Verificación completa del INSTALADOR: tipos, lint, tests y build real
+# (con ignoreBuildErrors eliminado de next.config.ts, `next build` también
+# vuelve a validar los tipos — este workflow es la puerta).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: typecheck · lint · test · build
+    runs-on: ubuntu-latest
+    env:
+      # PrismaClient se instancia en import-time (src/lib/db.ts): el build
+      # necesita una DATABASE_URL válida aunque no ejecute queries.
+      DATABASE_URL: "file:/tmp/ci-database.db"
+      ALBRA_HOME: "/tmp/ci-albra-home"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies (lockfile congelado)
+        run: bun install --frozen-lockfile
+
+      - name: Prisma generate
+        run: bunx prisma generate
+
+      - name: Typecheck (tsc --noEmit)
+        run: bun run typecheck
+
+      - name: Lint (eslint)
+        run: bun run lint
+
+      - name: Tests (bun test)
+        run: bun test
+
+      - name: Build (next build, incluye typecheck real)
+        run: bun run build

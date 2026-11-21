@@ -8,9 +8,6 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   reactStrictMode: false,
 };
 

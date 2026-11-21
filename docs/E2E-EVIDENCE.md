@@ -67,7 +67,7 @@ curl -sI -H "Authorization: Bearer $TOKEN" \
 
 ### 1.3 Suite de pruebas automatizadas (sin Docker real)
 
-`bun test src/lib/albra` — 29 tests / 5 archivos, **29 pass / 0 fail**:
+`bun test` — 65 tests / 9 archivos, **65 pass / 0 fail**:
 
 - `container-deploy.test.ts` — pinning de digest, materialización de compose,
   espera de salud con runner inyectado.
@@ -77,6 +77,18 @@ curl -sI -H "Authorization: Bearer $TOKEN" \
   instalación de Docker.
 - `container-lifecycle.test.ts` — ciclo de vida START/STOP/STATUS con runner.
 - `docker-env.test.ts` — generación de `.env` con secretos únicos y permisos.
+- `ops.test.ts` — contrato EEC: ventana temporal (REQUEST_EXPIRED),
+  anti-replay durable por nonce (NONCE_REPLAYED + purga) e idempotencia
+  durable por requestId (reintento no re-ejecuta; el fallo también es
+  idempotente).
+- `installer.test.ts` — instalación transaccional: ROLLBACK (START fallido →
+  staging eliminado + registro limpio), puerta de acceso fail-closed,
+  paquete corrupto rechazado en VERIFY y camino feliz con commit.
+- `uninstaller.test.ts` — desinstalación KEEP/EXPORT/DELETE con efectos
+  reales en disco y fail-closed PRODUCT_NOT_INSTALLED.
+- `package/format.test.ts` — verifyPackage: rechazo por hash de archivo,
+  payloadHash, packageHash, firma HMAC inválida/reciclada/ajena, paths con
+  traversal y cadena Ed25519 completa (identidad → confianza → revocación).
 
 ---
 
