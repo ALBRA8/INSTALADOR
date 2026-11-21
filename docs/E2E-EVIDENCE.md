@@ -143,7 +143,7 @@ curl -fsS http://127.0.0.1:3900/api/health           # PANEL con datos previos i
 # Comprobar datos: login en el PANEL → los registros anteriores siguen presentes.
 
 # 5) TEARDOWN conservando datos
-bash deploy/unified-down.sh || docker compose -f deploy/instalador-compose.yml down
+docker compose -f deploy/instalador-compose.yml down
 
 # 6) TEARDOWN con borrado de volúmenes (destructivo, solo al final)
 docker compose -f deploy/instalador-compose.yml down -v

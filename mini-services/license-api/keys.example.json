@@ -1,0 +1,50 @@
+{
+  "updatedAt": "1970-01-01T00:00:00.000Z",
+  "keys": [
+    {
+      "accessKey": "ALBR-CRM-XXXX-XXXX",
+      "keyId": "key_crm_pro_001",
+      "licensee": "Cliente de ejemplo A (datos ficticios)",
+      "plan": "PRO",
+      "products": [
+        "crm"
+      ],
+      "expiresAt": "2030-12-31T23:59:59.000Z",
+      "disabled": false,
+      "note": "Clave de ejemplo para el producto CRM",
+      "validCount": 0,
+      "rejectedCount": 0,
+      "lastValidatedAt": null
+    },
+    {
+      "accessKey": "ALBR-LEADS-XXXX-XXXX",
+      "keyId": "key_leads_starter_001",
+      "licensee": "Cliente de ejemplo B (datos ficticios)",
+      "plan": "STARTER",
+      "products": [
+        "leads"
+      ],
+      "expiresAt": "2030-12-31T23:59:59.000Z",
+      "disabled": false,
+      "note": "Clave de ejemplo para el producto LEADS",
+      "validCount": 0,
+      "rejectedCount": 0,
+      "lastValidatedAt": null
+    },
+    {
+      "accessKey": "ALBR-ALL-XXXX-XXXX",
+      "keyId": "key_all_001",
+      "licensee": "Demo ALBRA — acceso universal (datos ficticios)",
+      "plan": "PRO",
+      "products": [
+        "*"
+      ],
+      "expiresAt": "2030-12-31T23:59:59.000Z",
+      "disabled": false,
+      "note": "Clave de ejemplo con acceso a todos los productos",
+      "validCount": 0,
+      "rejectedCount": 0,
+      "lastValidatedAt": null
+    }
+  ]
+}

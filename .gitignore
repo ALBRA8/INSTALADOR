@@ -71,3 +71,10 @@ db/*.db-shm
 db/*.db-wal
 db/*.corrupt-*
 tool-results/
+
+# artefactos locales del MSI/VBS de prueba y demos websocket (no versionar)
+/upload/
+/examples/websocket/
+
+# claves reales del servicio de licenciamiento (solo se versiona keys.example.json)
+mini-services/license-api/keys.json
