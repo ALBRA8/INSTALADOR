@@ -1,7 +1,15 @@
 # Adaptación de AGENTE-CHISMOSO al despliegue administrado por ALBRA
 
-Estado: perfil Compose ALBRA creado en AGENTE-CHISMOSO; pendiente de imagen OCI fijada, red gateway, pruebas y conexión al motor. No es todavía instalable desde PANEL.
-Fecha: 2026-11-09.
+Estado: CUMPLIDO — el chismoso YA ES instalable desde el INSTALADOR/PANEL: imagen `ghcr.io/albra8/chismoso:1.5.0` publicada y pública (digest sha256:a0531e0c…), perfil docker-compose en el catálogo (`chismoso@1.5.0`, servicios app/scheduler/backup + redis, red albra-agents, volúmenes persistentes y healthchecks). El contenido anterior se conserva como registro histórico del diseño.
+Fecha: 2026-11-09 · Actualizado: 2025-12-05 (BLOQUE 5).
+
+> **ACTUALIZADO (integración integral):** la imagen OCI existe, está fijada por
+> digest en el catálogo del INSTALADOR y el producto se instala con el motor
+> real de Compose (ver `src/lib/albra/products/catalog.ts` y
+> `docs/DEPLOYMENT-UNIFIED.md`). Las secciones siguientes describen el
+> análisis original y se marcan como HISTÓRICAS.
+
+---
 
 ## Repositorio identificado
 

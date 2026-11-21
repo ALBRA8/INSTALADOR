@@ -1,7 +1,7 @@
 # Adaptador de despliegue del PANEL DE CONTROL
 
-Estado: especificación técnica de integración, no implementación terminada.  
-Fecha: 2026-11-09.
+Estado: CUMPLIDO — el PANEL YA ES un producto instalable del catálogo (`panel-de-control@1.0.0`, docker-compose, imagen `ghcr.io/albra8/panel-de-control:1.0.0` fijada por digest). El contenido anterior se conserva como registro histórico.
+Fecha: 2026-11-09 · Actualizado: 2025-12-05 (BLOQUE 5).
 
 ## Decisión
 
